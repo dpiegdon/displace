@@ -182,7 +182,7 @@ def _apply_setup(infs, setup, dry=False):
             cfg["location"] = (cfg["location"][0] - offset_x,
                                cfg["location"][1] - offset_y)
 
-    apply_config(outputs, postexec_all + setup.postexec, dry=dry)
+    return apply_config(outputs, postexec_all + setup.postexec, dry=dry)
 
 
 def _res(w, h):
@@ -304,8 +304,8 @@ def _main(argv):
         print(f"picked configuration: {selection}")
         if v.picked_full_config:
             print(defined_setups[selection])
-        _apply_setup(infs, defined_setups[selection], dry=args.dry)
+        return _apply_setup(infs, defined_setups[selection], dry=args.dry)
 
 
 if __name__ == "__main__":
-    _main(sys.argv[1:])
+    sys.exit(_main(sys.argv[1:]))

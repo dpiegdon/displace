@@ -1,4 +1,7 @@
 import os
+import shlex
+import subprocess
+import sys
 import time
 
 from Xlib import X, display
@@ -57,10 +60,10 @@ def apply_config(output_configs, postexecs, dry=False):
     None to disable given port, or a dict with specific parameters."""
 
     # map configuration to xrandr-parameters
-    xrandr_args = []
+    xrandr_args = ["xrandr"]
     crtc = 0
     for (port, cfg) in output_configs.items():
-        xrandr_args += [" ", "--output", port]
+        xrandr_args += ["--output", port]
         if cfg is None:
             xrandr_args += ["--off"]
         else:
@@ -81,20 +84,23 @@ def apply_config(output_configs, postexecs, dry=False):
             crtc += 1
 
     # apply generated config
-    cmd = "xrandr " + " ".join(xrandr_args)
-    print(f"EXEC {cmd}")
+    print(f"EXEC {shlex.join(xrandr_args)}")
     if not dry:
-        ret = os.system(cmd)
+        ret = subprocess.run(xrandr_args).returncode
         if ret != 0:
+            print(f"xrandr failed with exit status {ret}", file=sys.stderr)
             return ret
 
     # execute any registered postexec things
-    if not dry:
+    if not dry and postexecs:
         time.sleep(.5)
     for cmd in postexecs:
         print(f"EXEC {cmd}")
         if not dry:
-            ret = os.system(cmd)
+            # postexecs are user-configured shell snippets
+            ret = subprocess.run(cmd, shell=True).returncode
             if ret != 0:
+                print(f"postexec '{cmd}' failed with exit status {ret}",
+                      file=sys.stderr)
                 return ret
     return 0
