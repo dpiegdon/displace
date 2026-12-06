@@ -92,7 +92,7 @@ dockB = DESK(
         OUT("Name:BenQ_LCD", rotation="left", primary=True),
         OUT("Name:RX-V685", location=("right-of", "previous")),
         OUT("Name:EA232WMi", location=("right-of", "previous")),
-        laptop_main_out(location=("below", "Name:DELL_U2515H"),
+        laptop_main_out(location=("below", "Name:RX-V685"),
                         primary=False),
         )
 
@@ -106,7 +106,7 @@ dockLMA = DESK(
 dockLMB = DESK(
         OUT("Name:BenQ_LCD", rotation="left", primary=True),
         OUT("Name:RX-V685", location=("right-of", "previous")),
-        laptop_main_out(location=("below", "Name:DELL_U2515H"),
+        laptop_main_out(location=("below", "Name:RX-V685"),
                         primary=False),
         )
 

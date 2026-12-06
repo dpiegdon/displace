@@ -55,11 +55,16 @@ def _port4ident(infs, ident, allow_disconnected=False):
 def _filter_valid_setups(infs, setups):
     valid = []
     for setup in setups:
-        for output in setups[setup].outputs:
-            if _inf4ident(infs, output.name) is None:
-                break
-        else:
-            valid.append(setup)
+        outputs = setups[setup].outputs
+        ports = [_port4ident(infs, output.name) for output in outputs]
+        if None in ports:
+            continue
+        # relative locations must refer to one of the setup's own outputs
+        if any(isinstance(o.location[0], str) and o.location[1] != "previous"
+               and _port4ident(infs, o.location[1]) not in ports
+               for o in outputs):
+            continue
+        valid.append(setup)
     return valid
 
 
