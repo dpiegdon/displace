@@ -34,6 +34,8 @@ class DesktopSetup:
 
 class OutputSetup():
     __valid_rotations = {"normal", "left", "right", "inverted"}
+    __valid_directions = ("above", "right-of", "left-of", "below")
+    __valid_modes = ("max_area", "max_width")
     """ Datastructure defining setup of a single output == display """
     def __init__(self, name, scale=None, location=None, rotation=None,
                  primary=None, mode=None):
@@ -44,9 +46,13 @@ class OutputSetup():
             raise ValueError("scale must be None or a tuple of two ints")
 
         self.__location = (0, 0) if location is None else location
-        if not isinstance(self.__location, tuple):
+        if not (self.__is_pair(self.__location, int)
+                or (self.__is_pair(self.__location, str)
+                    and self.__location[0] in self.__valid_directions)):
             raise ValueError("location must be None, a tuple of two ints "
-                             + "or a tuple of two strings")
+                             + "or a tuple (direction, port) with direction "
+                             + f"one of {self.__valid_directions}, "
+                             + f"not {location!r}")
 
         self.__rotation = "normal" if rotation is None else rotation
         if self.__rotation not in self.__valid_rotations:
@@ -58,20 +64,22 @@ class OutputSetup():
             raise ValueError("primary must be None or a boolean value")
 
         self.__mode = "max_area" if mode is None else mode
+        if not (self.__is_pair(self.__mode, int)
+                or (isinstance(self.__mode, str)
+                    and self.__mode in self.__valid_modes)):
+            raise ValueError("mode must be None, a tuple of two ints "
+                             + f"or one of {self.__valid_modes}, "
+                             + f"not {mode!r}")
 
         #   location: any of:
         #           tuple (x,y)               e.g. (0, 0)
         #           tuple (direction, port)   e.g. ("left-of", "Text:BenQ_LCD")
         #                       direction can be any of "above",
-        #                       "right-of", "left-of", "below",
-        #                       "same-as".
+        #                       "right-of", "left-of", "below".
         #                       port can be a port-name or a
         #                       display name, or "previous".
         #   mode: any of:
         #           tuple (width, height)
-        #           tuple (joinmode, port)
-        #                       with joinmode one of "max_area", "max_width".
-        #                       port as above.
         #           str "max_area" or "max_width"
         #   primary: bool
         #   rotate: str (one of "normal", "left", "right", "inverted")
@@ -79,6 +87,12 @@ class OutputSetup():
         # FIXME:
         # location=(x,y) or (direction,port,align)
         # FIXME: make explicit params with sane defaults?
+
+    @staticmethod
+    def __is_pair(value, kind):
+        """ is value a tuple of two elements of given type? """
+        return (isinstance(value, tuple) and len(value) == 2
+                and all(isinstance(v, kind) for v in value))
 
     @property
     def name(self):

@@ -49,13 +49,15 @@ Part of a `DesktopSetup` is also a specific `postexec` list -- commands
 to be executed when picking this configuration and applying it.
 
 To see currently connected output ports and monitors, check the output
-of `displace` or `displace -v`. `--verbose` shows additional names that
-are also available for your monitor, which may help when the primary
-name is not unique. `--veryverbose` or `-V` shows even more info.
+of `displace` or `displace -v`. `-v` or `--verbose` shows additional
+names that are also available for your monitor, which may help when the
+primary name is not unique. Giving it twice (`-vv`) shows even more
+info.
 
 The **ultimate configuration** of `displace` is defined by
 `defined_setups` and `postexec_all` in `config.py`. `defined_setups` is
-a list of `DesktopSetup` instances, while `postexec_all` is a list of
+an `OrderedDict` mapping setup names to `DesktopSetup` instances (its
+order is the priority for `--auto`), while `postexec_all` is a list of
 commands to be executed after any change of the monitor setup.
 
 For an example, just see `config.py`.
