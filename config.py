@@ -2,7 +2,6 @@ from collections import OrderedDict
 
 from cfghelper import DesktopSetup as DESK
 from cfghelper import OutputSetup as OUT
-from cfghelper import xinput_enable, xinput_map, xinput_set
 
 
 # scale 1:1 if using a low-dpi display in low-dpi context
