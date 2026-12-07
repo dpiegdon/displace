@@ -147,7 +147,6 @@ def _apply_setup(infs, setup, dry=False):
                     ow = int(ow * other["scale"][0])
                     oh = int(oh * other["scale"][1])
                     if other["rotate"] in ("left", "right"):
-                        oy, ox = ox, oy
                         oh, ow = ow, oh
 
                     if cfg["location"][0] == "left-of":
